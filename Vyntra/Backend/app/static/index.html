@@ -1,0 +1,182 @@
+<!DOCTYPE html>
+<html lang="ru" data-theme="dark">
+
+<head>
+	<meta charset="UTF-8">
+	<meta name="viewport" content="width=device-width, initial-scale=1.0">
+	<title>Vyntra • Управление знаниями</title>
+	<link rel="stylesheet" href="/static/style.css">
+	<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+	<link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+</head>
+
+<body>
+	<div class="app-container">
+		<!-- Левая панель: Список заметок и поиск -->
+		<div class="sidebar left-sidebar">
+			<div class="sidebar-header">
+				<div class="logo">
+					<i class="fas fa-brain"></i>
+					<h1>Vyntra</h1>
+				</div>
+				<button class="btn-new-note" id="newNoteBtn">
+					<i class="fas fa-plus"></i> Новая заметка
+				</button>
+			</div>
+
+			<div class="search-box">
+				<i class="fas fa-search"></i>
+				<input type="text" id="searchInput" placeholder="Поиск заметок...">
+			</div>
+
+			<div class="tags-container">
+				<div class="tags-header">
+					<i class="fas fa-tags"></i>
+					<span>Теги</span>
+				</div>
+				<div class="tags-list" id="tagsList">
+					<!-- Теги будут загружены через JS -->
+				</div>
+			</div>
+
+			<div class="notes-list-container">
+				<div class="notes-header">
+					<i class="fas fa-sticky-note"></i>
+					<span>Заметки (<span id="notesCount">0</span>)</span>
+				</div>
+				<div class="notes-list" id="notesList">
+					<!-- Список заметок будет загружен через JS -->
+				</div>
+			</div>
+		</div>
+
+		<!-- Центральная панель: Редактор -->
+		<div class="main-content">
+			<div class="editor-header">
+				<input type="text" id="noteTitle" placeholder="Название заметки...">
+				<div class="editor-actions">
+					<button class="btn-save" id="saveBtn">
+						<i class="fas fa-save"></i> Сохранить
+					</button>
+					<button class="btn-delete" id="deleteBtn">
+						<i class="fas fa-trash"></i>
+					</button>
+				</div>
+			</div>
+
+			<div class="editor-toolbar">
+				<button class="toolbar-btn" data-format="bold"><i class="fas fa-bold"></i></button>
+				<button class="toolbar-btn" data-format="italic"><i class="fas fa-italic"></i></button>
+				<button class="toolbar-btn" data-format="[[ ]]"><i class="fas fa-link"></i> Вики-ссылка</button>
+				<button class="toolbar-btn" data-format="#"><i class="fas fa-hashtag"></i> Тег</button>
+				<div class="tag-input-container">
+					<input type="text" id="tagInput" placeholder="Добавить тег...">
+					<button id="addTagBtn"><i class="fas fa-plus"></i></button>
+				</div>
+				<div class="current-tags" id="currentTags">
+					<!-- Текущие теги будут здесь -->
+				</div>
+			</div>
+
+			<div class="editor-container">
+				<textarea id="noteEditor"
+					placeholder="Начните писать здесь... Используйте [[двойные квадратные скобки]] для создания вики-ссылок."></textarea>
+				<div class="editor-preview" id="editorPreview">
+					<!-- Предпросмотр Markdown будет здесь -->
+				</div>
+			</div>
+
+			<div class="editor-footer">
+				<div class="word-count">
+					<i class="fas fa-font"></i>
+					<span>Слов: <span id="wordCount">0</span></span>
+				</div>
+				<div class="links-count">
+					<i class="fas fa-project-diagram"></i>
+					<span>Ссылок: <span id="linksCount">0</span></span>
+				</div>
+			</div>
+		</div>
+
+		<!-- Правая панель: Граф и информация -->
+		<div class="sidebar right-sidebar">
+			<div class="graph-container">
+				<div class="graph-header">
+					<i class="fas fa-project-diagram"></i>
+					<span>Граф связей</span>
+					<button class="btn-refresh" id="refreshGraphBtn">
+						<i class="fas fa-sync-alt"></i>
+					</button>
+				</div>
+				<div class="graph-visualization" id="graphVisualization">
+					<div class="graph-placeholder">
+						<i class="fas fa-network-wired"></i>
+						<p>Выберите заметку для отображения связей</p>
+					</div>
+					<!-- Граф будет отрисован здесь -->
+				</div>
+			</div>
+
+			<div class="info-container">
+				<div class="info-header">
+					<i class="fas fa-info-circle"></i>
+					<span>Информация</span>
+				</div>
+				<div class="info-content" id="noteInfo">
+					<div class="info-item">
+						<span class="info-label">Создана:</span>
+						<span class="info-value" id="createdAt">—</span>
+					</div>
+					<div class="info-item">
+						<span class="info-label">Обновлена:</span>
+						<span class="info-value" id="updatedAt">—</span>
+					</div>
+					<div class="info-item">
+						<span class="info-label">Slug:</span>
+						<span class="info-value" id="noteSlug">—</span>
+					</div>
+					<div class="info-item">
+						<span class="info-label">Время чтения:</span>
+						<span class="info-value" id="readingTime">—</span>
+					</div>
+				</div>
+			</div>
+
+			<div class="backlinks-container">
+				<div class="backlinks-header">
+					<i class="fas fa-reply"></i>
+					<span>Обратные ссылки</span>
+				</div>
+				<div class="backlinks-list" id="backlinksList">
+					<div class="empty-state">
+						Нет обратных ссылок
+					</div>
+				</div>
+			</div>
+		</div>
+	</div>
+
+	<!-- Модальное окно для создания заметки -->
+	<div class="modal" id="createNoteModal">
+		<div class="modal-content">
+			<div class="modal-header">
+				<h2>Новая заметка</h2>
+				<button class="modal-close" id="closeModalBtn">&times;</button>
+			</div>
+			<div class="modal-body">
+				<input type="text" id="newNoteTitle" placeholder="Введите название заметки..." autofocus>
+				<div class="modal-tags">
+					<input type="text" id="newNoteTags" placeholder="Теги (через запятую)...">
+				</div>
+			</div>
+			<div class="modal-footer">
+				<button class="btn-cancel" id="cancelBtn">Отмена</button>
+				<button class="btn-create" id="createBtn">Создать</button>
+			</div>
+		</div>
+	</div>
+
+	<script src="/static/app.js"></script>
+</body>
+
+</html>

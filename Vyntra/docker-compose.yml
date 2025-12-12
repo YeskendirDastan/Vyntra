@@ -1,0 +1,51 @@
+# docker-compose.yml
+version: '3.8'
+
+services:
+  # База данных PostgreSQL
+  postgres:
+    image: postgres:15-alpine
+    container_name: vyntra-postgres
+    environment:
+      POSTGRES_DB: vyntra_db
+      POSTGRES_USER: vyntra_user
+      POSTGRES_PASSWORD: vyntra_password
+    ports:
+      - "5433:5432"
+    volumes:
+      # КРИТИЧЕСКИ ВАЖНО: volume сохраняет данные между запусками контейнера
+      - postgres_data:/var/lib/postgresql/data
+    networks:
+      - vyntra-network
+    healthcheck:
+      test: [ "CMD-SHELL", "pg_isready -U vyntra_user -d vyntra_db" ]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+
+  # Backend сервис (FastAPI)
+  backend:
+    build:
+      context: ./backend
+      dockerfile: Dockerfile
+    container_name: vyntra-backend
+    depends_on:
+      postgres:
+        condition: service_healthy
+    environment:
+      DATABASE_URL: postgresql://vyntra_user:vyntra_password@postgres:5432/vyntra_db
+      SECRET_KEY: "dev-secret-key-change-in-production" # Для будущей JWT аутентификации (не используется сейчас)
+    ports:
+      - "8001:8000"
+    volumes:
+      - ./backend/app:/app # Для горячей перезагрузки кода при разработке
+    networks:
+      - vyntra-network
+
+volumes:
+  postgres_data:
+    # Volume для постоянного хранения данных PostgreSQL
+
+networks:
+  vyntra-network:
+    driver: bridge

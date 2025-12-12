@@ -1,0 +1,602 @@
+/* Obsidian-like темная тема */
+:root {
+	--bg-primary: #1a1a1a;
+	--bg-secondary: #252525;
+	--bg-tertiary: #2d2d2d;
+	--bg-editor: #1e1e1e;
+
+	--text-primary: #e0e0e0;
+	--text-secondary: #a0a0a0;
+	--text-muted: #6d6d6d;
+
+	--accent-primary: #7c3aed;
+	--accent-secondary: #5b21b6;
+	--accent-hover: #8b5cf6;
+
+	--border-color: #404040;
+	--border-light: #333333;
+
+	--success: #10b981;
+	--warning: #f59e0b;
+	--danger: #ef4444;
+	--info: #3b82f6;
+
+	--shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.5);
+	--radius: 8px;
+	--transition: all 0.2s ease;
+}
+
+* {
+	margin: 0;
+	padding: 0;
+	box-sizing: border-box;
+}
+
+body {
+	font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+	background-color: var(--bg-primary);
+	color: var(--text-primary);
+	height: 100vh;
+	overflow: hidden;
+}
+
+/* Основной контейнер */
+.app-container {
+	display: flex;
+	height: 100vh;
+}
+
+/* Боковые панели */
+.sidebar {
+	width: 300px;
+	background-color: var(--bg-secondary);
+	border-right: 1px solid var(--border-color);
+	display: flex;
+	flex-direction: column;
+	overflow: hidden;
+}
+
+.right-sidebar {
+	border-right: none;
+	border-left: 1px solid var(--border-color);
+}
+
+.sidebar-header {
+	padding: 20px;
+	border-bottom: 1px solid var(--border-color);
+}
+
+.logo {
+	display: flex;
+	align-items: center;
+	gap: 10px;
+	margin-bottom: 20px;
+}
+
+.logo i {
+	font-size: 24px;
+	color: var(--accent-primary);
+}
+
+.logo h1 {
+	font-size: 20px;
+	font-weight: 700;
+	background: linear-gradient(135deg, var(--accent-primary), var(--accent-secondary));
+	-webkit-background-clip: text;
+	-webkit-text-fill-color: transparent;
+}
+
+.btn-new-note {
+	width: 100%;
+	padding: 12px;
+	background: linear-gradient(135deg, var(--accent-primary), var(--accent-secondary));
+	color: white;
+	border: none;
+	border-radius: var(--radius);
+	font-weight: 600;
+	cursor: pointer;
+	transition: var(--transition);
+	display: flex;
+	align-items: center;
+	justify-content: center;
+	gap: 8px;
+}
+
+.btn-new-note:hover {
+	background: linear-gradient(135deg, var(--accent-hover), var(--accent-primary));
+	transform: translateY(-1px);
+}
+
+/* Поиск */
+.search-box {
+	padding: 15px 20px;
+	position: relative;
+}
+
+.search-box i {
+	position: absolute;
+	left: 30px;
+	top: 50%;
+	transform: translateY(-50%);
+	color: var(--text-muted);
+}
+
+.search-box input {
+	width: 100%;
+	padding: 10px 10px 10px 35px;
+	background-color: var(--bg-tertiary);
+	border: 1px solid var(--border-color);
+	border-radius: var(--radius);
+	color: var(--text-primary);
+	font-size: 14px;
+}
+
+.search-box input:focus {
+	outline: none;
+	border-color: var(--accent-primary);
+}
+
+/* Контейнеры с тегами и заметками */
+.tags-container,
+.notes-list-container {
+	padding: 0 20px;
+	margin-top: 10px;
+}
+
+.tags-header,
+.notes-header {
+	display: flex;
+	align-items: center;
+	gap: 8px;
+	margin-bottom: 10px;
+	color: var(--text-secondary);
+	font-size: 12px;
+	text-transform: uppercase;
+	letter-spacing: 0.5px;
+}
+
+.tags-list {
+	display: flex;
+	flex-wrap: wrap;
+	gap: 6px;
+	margin-bottom: 20px;
+}
+
+.tag {
+	background-color: var(--bg-tertiary);
+	padding: 4px 10px;
+	border-radius: 20px;
+	font-size: 12px;
+	color: var(--text-secondary);
+	cursor: pointer;
+	transition: var(--transition);
+}
+
+.tag:hover {
+	background-color: var(--accent-primary);
+	color: white;
+}
+
+.tag.active {
+	background-color: var(--accent-primary);
+	color: white;
+}
+
+.notes-list {
+	flex: 1;
+	overflow-y: auto;
+	margin-bottom: 20px;
+}
+
+.note-item {
+	padding: 12px 15px;
+	border-radius: var(--radius);
+	margin-bottom: 8px;
+	cursor: pointer;
+	transition: var(--transition);
+	border: 1px solid transparent;
+}
+
+.note-item:hover {
+	background-color: var(--bg-tertiary);
+	border-color: var(--border-light);
+}
+
+.note-item.active {
+	background-color: var(--bg-tertiary);
+	border-color: var(--accent-primary);
+}
+
+.note-title {
+	font-weight: 500;
+	margin-bottom: 4px;
+	white-space: nowrap;
+	overflow: hidden;
+	text-overflow: ellipsis;
+}
+
+.note-excerpt {
+	font-size: 12px;
+	color: var(--text-secondary);
+	white-space: nowrap;
+	overflow: hidden;
+	text-overflow: ellipsis;
+}
+
+/* Основной контент - редактор */
+.main-content {
+	flex: 1;
+	display: flex;
+	flex-direction: column;
+	background-color: var(--bg-primary);
+	overflow: hidden;
+}
+
+.editor-header {
+	padding: 20px;
+	border-bottom: 1px solid var(--border-color);
+	display: flex;
+	align-items: center;
+	gap: 15px;
+}
+
+#noteTitle {
+	flex: 1;
+	font-size: 24px;
+	font-weight: 600;
+	background: none;
+	border: none;
+	color: var(--text-primary);
+	padding: 5px 0;
+}
+
+#noteTitle:focus {
+	outline: none;
+}
+
+.editor-actions {
+	display: flex;
+	gap: 10px;
+}
+
+.btn-save,
+.btn-delete {
+	padding: 8px 16px;
+	border-radius: var(--radius);
+	border: none;
+	font-weight: 500;
+	cursor: pointer;
+	transition: var(--transition);
+	display: flex;
+	align-items: center;
+	gap: 6px;
+}
+
+.btn-save {
+	background-color: var(--success);
+	color: white;
+}
+
+.btn-save:hover {
+	background-color: #0da271;
+}
+
+.btn-delete {
+	background-color: var(--danger);
+	color: white;
+	padding: 8px 12px;
+}
+
+.btn-delete:hover {
+	background-color: #dc2626;
+}
+
+/* Панель инструментов редактора */
+.editor-toolbar {
+	padding: 15px 20px;
+	border-bottom: 1px solid var(--border-color);
+	display: flex;
+	align-items: center;
+	gap: 10px;
+	flex-wrap: wrap;
+}
+
+.toolbar-btn {
+	background-color: var(--bg-tertiary);
+	border: 1px solid var(--border-color);
+	color: var(--text-secondary);
+	padding: 8px 12px;
+	border-radius: var(--radius);
+	cursor: pointer;
+	transition: var(--transition);
+}
+
+.toolbar-btn:hover {
+	background-color: var(--accent-primary);
+	color: white;
+	border-color: var(--accent-primary);
+}
+
+.tag-input-container {
+	display: flex;
+	gap: 5px;
+	margin-left: auto;
+}
+
+#tagInput {
+	padding: 8px 12px;
+	background-color: var(--bg-tertiary);
+	border: 1px solid var(--border-color);
+	border-radius: var(--radius);
+	color: var(--text-primary);
+	width: 150px;
+}
+
+#addTagBtn {
+	background-color: var(--accent-primary);
+	color: white;
+	border: none;
+	border-radius: var(--radius);
+	padding: 8px 12px;
+	cursor: pointer;
+}
+
+.current-tags {
+	display: flex;
+	flex-wrap: wrap;
+	gap: 6px;
+	margin-top: 10px;
+	width: 100%;
+}
+
+/* Контейнер редактора */
+.editor-container {
+	flex: 1;
+	display: flex;
+	overflow: hidden;
+	padding: 20px;
+	gap: 20px;
+}
+
+#noteEditor {
+	flex: 1;
+	background-color: var(--bg-editor);
+	border: 1px solid var(--border-color);
+	border-radius: var(--radius);
+	padding: 20px;
+	color: var(--text-primary);
+	font-family: 'Inter', monospace;
+	font-size: 15px;
+	line-height: 1.6;
+	resize: none;
+	outline: none;
+}
+
+#noteEditor:focus {
+	border-color: var(--accent-primary);
+}
+
+.editor-preview {
+	flex: 1;
+	background-color: var(--bg-editor);
+	border: 1px solid var(--border-color);
+	border-radius: var(--radius);
+	padding: 20px;
+	overflow-y: auto;
+}
+
+/* Футер редактора */
+.editor-footer {
+	padding: 15px 20px;
+	border-top: 1px solid var(--border-color);
+	display: flex;
+	justify-content: space-between;
+	color: var(--text-secondary);
+	font-size: 14px;
+}
+
+.word-count,
+.links-count {
+	display: flex;
+	align-items: center;
+	gap: 8px;
+}
+
+/* Граф связей */
+.graph-container,
+.info-container,
+.backlinks-container {
+	padding: 20px;
+	border-bottom: 1px solid var(--border-color);
+}
+
+.graph-header,
+.info-header,
+.backlinks-header {
+	display: flex;
+	align-items: center;
+	gap: 10px;
+	margin-bottom: 15px;
+	color: var(--text-secondary);
+}
+
+.btn-refresh {
+	background: none;
+	border: none;
+	color: var(--text-secondary);
+	cursor: pointer;
+	margin-left: auto;
+}
+
+.btn-refresh:hover {
+	color: var(--accent-primary);
+}
+
+.graph-visualization {
+	height: 300px;
+	background-color: var(--bg-tertiary);
+	border-radius: var(--radius);
+	display: flex;
+	align-items: center;
+	justify-content: center;
+	color: var(--text-muted);
+}
+
+.graph-placeholder {
+	text-align: center;
+}
+
+.graph-placeholder i {
+	font-size: 48px;
+	margin-bottom: 10px;
+	color: var(--border-color);
+}
+
+/* Информация о заметке */
+.info-content {
+	display: flex;
+	flex-direction: column;
+	gap: 10px;
+}
+
+.info-item {
+	display: flex;
+	justify-content: space-between;
+	font-size: 14px;
+}
+
+.info-label {
+	color: var(--text-secondary);
+}
+
+.info-value {
+	color: var(--text-primary);
+	font-weight: 500;
+}
+
+/* Обратные ссылки */
+.backlinks-list {
+	max-height: 200px;
+	overflow-y: auto;
+}
+
+.backlink-item {
+	padding: 10px;
+	background-color: var(--bg-tertiary);
+	border-radius: var(--radius);
+	margin-bottom: 8px;
+	cursor: pointer;
+	transition: var(--transition);
+}
+
+.backlink-item:hover {
+	background-color: var(--accent-primary);
+	color: white;
+}
+
+.empty-state {
+	text-align: center;
+	padding: 20px;
+	color: var(--text-muted);
+	font-style: italic;
+}
+
+/* Модальное окно */
+.modal {
+	display: none;
+	position: fixed;
+	top: 0;
+	left: 0;
+	width: 100%;
+	height: 100%;
+	background-color: rgba(0, 0, 0, 0.7);
+	z-index: 1000;
+	align-items: center;
+	justify-content: center;
+}
+
+.modal.show {
+	display: flex;
+}
+
+.modal-content {
+	background-color: var(--bg-secondary);
+	border-radius: var(--radius);
+	width: 400px;
+	box-shadow: var(--shadow);
+}
+
+.modal-header {
+	padding: 20px;
+	border-bottom: 1px solid var(--border-color);
+	display: flex;
+	justify-content: space-between;
+	align-items: center;
+}
+
+.modal-close {
+	background: none;
+	border: none;
+	color: var(--text-secondary);
+	font-size: 24px;
+	cursor: pointer;
+}
+
+.modal-body {
+	padding: 20px;
+}
+
+.modal-body input {
+	width: 100%;
+	padding: 12px;
+	background-color: var(--bg-tertiary);
+	border: 1px solid var(--border-color);
+	border-radius: var(--radius);
+	color: var(--text-primary);
+	margin-bottom: 15px;
+}
+
+.modal-footer {
+	padding: 20px;
+	border-top: 1px solid var(--border-color);
+	display: flex;
+	justify-content: flex-end;
+	gap: 10px;
+}
+
+.btn-cancel,
+.btn-create {
+	padding: 10px 20px;
+	border-radius: var(--radius);
+	border: none;
+	font-weight: 500;
+	cursor: pointer;
+}
+
+.btn-cancel {
+	background-color: var(--bg-tertiary);
+	color: var(--text-secondary);
+}
+
+.btn-create {
+	background-color: var(--accent-primary);
+	color: white;
+}
+
+/* Скроллбар */
+::-webkit-scrollbar {
+	width: 8px;
+}
+
+::-webkit-scrollbar-track {
+	background: var(--bg-tertiary);
+}
+
+::-webkit-scrollbar-thumb {
+	background: var(--border-color);
+	border-radius: 4px;
+}
+
+::-webkit-scrollbar-thumb:hover {
+	background: var(--accent-primary);
+}
